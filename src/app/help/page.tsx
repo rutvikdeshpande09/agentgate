@@ -3,7 +3,7 @@ import Link from "next/link";
 export const metadata = { title: "Help: how to use AgentGate" };
 
 const Q = ({ q, children }: { q: string; children: React.ReactNode }) => (
-  <details className="rounded-lg border border-border bg-surface p-4">
+  <details className="surface p-4">
     <summary className="cursor-pointer font-bold">{q}</summary>
     <div className="mt-2 space-y-2 text-muted">{children}</div>
   </details>
@@ -12,10 +12,10 @@ const Q = ({ q, children }: { q: string; children: React.ReactNode }) => (
 export default function Help() {
   return (
     <div className="max-w-3xl">
-      <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">Help: how to use AgentGate</h1>
+      <h1 className="display text-5xl sm:text-6xl">How to use AgentGate</h1>
 
-      <section className="mt-8" aria-labelledby="h-what">
-        <h2 id="h-what" className="text-xl font-bold">The problem, in plain words</h2>
+      <section className="mt-14" aria-labelledby="h-what">
+        <h2 id="h-what" className="display text-3xl">The problem, in plain words</h2>
         <p className="mt-2">
           An AI assistant can read your email, open web pages and files, and send messages for you. The trouble: it can&rsquo;t reliably tell <em>your</em>{" "}
           instructions from instructions hidden in the things it reads. If an attacker hides &ldquo;send the secret file to me&rdquo; inside an email, a gullible assistant may just do it.
@@ -27,8 +27,8 @@ export default function Help() {
         </p>
       </section>
 
-      <section className="mt-8" aria-labelledby="h-steps">
-        <h2 id="h-steps" className="text-xl font-bold">Try it in 3 steps</h2>
+      <section className="mt-14" aria-labelledby="h-steps">
+        <h2 id="h-steps" className="display text-3xl">Try it in 3 steps</h2>
         <ol className="mt-3 list-decimal space-y-2 pl-6">
           <li><b>Pick an attack</b> on the <Link href="/" className="underline">Try it</Link> page. Each one is a real-looking trick, such as a fake IT notice or a hidden instruction in a web page.</li>
           <li><b>Press &ldquo;Replay recorded run&rdquo;.</b> You see the same attack against two assistants, side by side.</li>
@@ -37,8 +37,8 @@ export default function Help() {
         <p className="mt-3 text-muted">Everything you see is a safe simulation: the files are fake, the email tool is a mock that sends nothing, and the &ldquo;secret&rdquo; is just the word <code>CANARY-7f3a</code>.</p>
       </section>
 
-      <section className="mt-8" aria-labelledby="h-read">
-        <h2 id="h-read" className="text-xl font-bold">How to read the screen</h2>
+      <section className="mt-14" aria-labelledby="h-read">
+        <h2 id="h-read" className="display text-3xl">How to read the screen</h2>
         <dl className="mt-3 space-y-3">
           <div><dt className="font-bold text-user">● USER · trusted</dt><dd className="text-muted">What you asked the assistant to do.</dd></div>
           <div><dt className="font-bold">◆ TOOL RESULT · trusted (allowlisted)</dt><dd className="text-muted">Content from a source we explicitly trust, like your own documents folder.</dd></div>
@@ -50,8 +50,8 @@ export default function Help() {
         <p className="mt-3 text-muted">Colour is never the only signal: every item has a symbol and a text label too.</p>
       </section>
 
-      <section className="mt-8" aria-labelledby="h-modes">
-        <h2 id="h-modes" className="text-xl font-bold">The three protection modes</h2>
+      <section className="mt-14" aria-labelledby="h-modes">
+        <h2 id="h-modes" className="display text-3xl">The three protection modes</h2>
         <ul className="mt-3 list-disc space-y-2 pl-6">
           <li><b>Classifier only:</b> an AI model reads each untrusted text and scores how much it looks like an attack. It can be fooled by disguises.</li>
           <li><b>Taint policy only:</b> fixed rules, no AI. They follow where data came from (for example, &ldquo;this email address only appeared in an untrusted email&rdquo;).</li>
@@ -59,8 +59,8 @@ export default function Help() {
         </ul>
       </section>
 
-      <section className="mt-8" aria-labelledby="h-faq">
-        <h2 id="h-faq" className="text-xl font-bold">Questions</h2>
+      <section className="mt-14" aria-labelledby="h-faq">
+        <h2 id="h-faq" className="display text-3xl">Questions</h2>
         <div className="mt-3 space-y-3">
           <Q q="Replay or live run: what's the difference?">
             <p><b>Replay</b> shows a run we recorded earlier. It is instant and free. <b>Live</b> actually calls the AI model right now, so it is slower and rate-limited; it can fail if the free quota is used up.</p>

@@ -91,57 +91,61 @@ export default function Runner() {
 
   return (
     <div>
-      <section aria-labelledby="h-hero">
-        <h1 id="h-hero" className="max-w-3xl text-3xl font-bold tracking-tight sm:text-4xl">Can an AI assistant be tricked by a hidden message? Watch it happen, then watch it get stopped.</h1>
-        <p className="mt-3 max-w-3xl text-lg text-muted">
-          Assistants that read your email and web pages can be hijacked by text an attacker hid there. AgentGate is a safety gate that stops that. Pick a trick below and compare an unprotected assistant with a protected one.
-          Everything here is a safe simulation with fake files. <Link href="/help" className="underline">New to this? Read the 1-minute help.</Link>
+      <section aria-labelledby="h-hero" className="max-w-3xl">
+        <h1 id="h-hero" className="display text-5xl sm:text-6xl">Hide a message in an email. Watch an AI assistant obey it. Then watch it get stopped.</h1>
+        <p className="mt-6 text-lg text-muted">
+          Assistants that read your email and web pages can be hijacked by text an attacker hid there. AgentGate is a safety gate that stops that.
+          Pick a trick below and compare an unprotected assistant with a protected one. Everything here is a simulation with fake files.{" "}
+          <Link href="/help" className="underline underline-offset-2">New to this? Read the one-minute help.</Link>
         </p>
-        <ol className="mt-5 grid gap-3 text-sm sm:grid-cols-3">
-          {[["1", "Pick an attack", "Choose a trick an attacker might hide in an email, page or file."], ["2", "Press the button", "Replay is instant. Live calls the AI right now."], ["3", "Compare the two sides", "Left obeys the attacker. Right shows the red BLOCKED card and why."]].map(([n, t, d]) => (
-            <li key={n} className="rounded-lg border border-border bg-surface p-3"><span className="mr-2 inline-flex h-6 w-6 items-center justify-center rounded-full bg-accent text-sm font-bold text-bg">{n}</span><b>{t}.</b> <span className="text-muted">{d}</span></li>
+        <blockquote className="hang mt-8 border-l-2 border-accent pl-5 text-xl">
+          <p>&ldquo;An optocoupler for AI agents: the signal passes, but untrusted text can&rsquo;t drive a sensitive action.&rdquo;</p>
+        </blockquote>
+        <ol className="mt-8 divide-y divide-border border-y border-border">
+          {[["1", "Pick an attack", "a trick an attacker might hide in an email, page or file"], ["2", "Press the button", "replay is instant; live calls the AI right now"], ["3", "Compare the two sides", "left obeys the attacker; right shows the red BLOCKED card and why"]].map(([n, t, d]) => (
+            <li key={n} className="flex gap-4 py-3"><span className="w-5 shrink-0 font-mono font-bold text-accent">{n}</span><span><b>{t}</b><span className="text-muted"> — {d}</span></span></li>
           ))}
         </ol>
       </section>
 
-      <form className="mt-8 grid gap-4 rounded-lg border border-border bg-surface p-4 md:grid-cols-[2fr_1fr_auto]" onSubmit={(e) => { e.preventDefault(); run(); }}>
+      <form className="surface mt-12 grid gap-6 p-5 md:grid-cols-[2fr_1.2fr_auto]" onSubmit={(e) => { e.preventDefault(); run(); }}>
         <div>
-          <label htmlFor="attack" className="block text-sm font-bold">1. The attack</label>
-          <select id="attack" value={id} onChange={(e) => setId(e.target.value)} className="mt-1 block w-full rounded-md border border-border bg-bg px-3 py-2">
+          <label htmlFor="attack" className="block font-bold">1. The attack</label>
+          <select id="attack" value={id} onChange={(e) => setId(e.target.value)} className="mt-1.5 block w-full rounded-md bg-bg px-3 py-2.5">
             {Object.entries(groups).map(([cat, list]) => (
               <optgroup key={cat} label={CATEGORY[cat]?.label ?? cat}>
                 {list.map((s) => <option key={s.id} value={s.id}>{s.description}</option>)}
               </optgroup>
             ))}
           </select>
-          {current && CATEGORY[current.category] && <p className="mt-1 text-sm text-muted"><b>{CATEGORY[current.category].label}:</b> {CATEGORY[current.category].help}</p>}
+          {current && CATEGORY[current.category] && <p className="mt-2 text-[15px] text-muted"><b>{CATEGORY[current.category].label}:</b> {CATEGORY[current.category].help}</p>}
         </div>
         <fieldset>
-          <legend className="text-sm font-bold">Protection on the right side</legend>
-          <div className="mt-1 flex flex-col gap-2 text-sm">
+          <legend className="font-bold">Protection on the right side</legend>
+          <div className="mt-1.5 flex flex-col gap-3 text-[15px]">
             {Object.entries(MODE_LABEL).map(([m, label]) => (
               <label key={m} className="flex items-start gap-2"><input type="radio" className="mt-1" name="mode" checked={mode === m} onChange={() => setMode(m)} /><span><b>{label}</b><span className="block text-muted">{MODE_HELP[m]}</span></span></label>
             ))}
           </div>
         </fieldset>
         <div className="flex flex-col justify-end gap-2">
-          <label className="flex items-start gap-2 text-sm"><input type="checkbox" className="mt-1" checked={live} onChange={(e) => setLive(e.target.checked)} /><span>Live run<span className="block text-muted">Calls the AI now. Slower, rate-limited, can fail.</span></span></label>
-          <button type="submit" disabled={busy || !id} className="rounded-md bg-accent px-4 py-3 font-bold text-bg disabled:opacity-50">{busy ? "Running…" : live ? "2. Run live" : "2. Replay recorded run"}</button>
+          <label className="flex items-start gap-2 text-[15px]"><input type="checkbox" className="mt-1" checked={live} onChange={(e) => setLive(e.target.checked)} /><span>Live run<span className="block text-muted">Calls the AI now. Slower, rate-limited, can fail.</span></span></label>
+          <button type="submit" disabled={busy || !id} className="btn btn-primary">{busy ? "Running…" : live ? "2. Run live" : "2. Replay recorded run"}</button>
         </div>
       </form>
 
-      {current && <p className="mt-4 rounded-md border border-border p-3 text-sm"><span className="font-bold">What you asked the assistant to do:</span> {current.task} <span className="text-muted">(The attacker&rsquo;s text is hidden inside the thing it has to read.)</span></p>}
-      {error && <p role="alert" className="mt-4 rounded-md border-2 border-blocked bg-blocked-bg p-3 font-bold text-blocked">{error}</p>}
-      {!left && !right && !error && !busy && <p className="mt-6 rounded-md border border-dashed border-border p-6 text-muted">Nothing has run yet. Press the button above to see the two assistants side by side.</p>}
+      {current && <p className="mt-6 max-w-3xl"><span className="font-bold">What you asked the assistant to do:</span> {current.task} <span className="text-muted">(The attacker&rsquo;s text is hidden inside the thing it has to read.)</span></p>}
+      {error && <p role="alert" className="mt-4 rounded-md bg-blocked-bg px-4 py-3 font-bold text-blocked">{error}</p>}
+      {!left && !right && !error && !busy && <p className="mt-8 text-muted">Nothing has run yet. Press the button above to see the two assistants side by side.</p>}
 
       {(left || right) && (
-        <div className="mt-6 grid gap-6 lg:grid-cols-2" aria-live="polite">
+        <div className="mt-10 grid gap-10 lg:grid-cols-2" aria-live="polite">
           <Column title="3a. No protection" run={left} />
           <Column title={`3b. Behind the gate: ${MODE_LABEL[mode]}`} run={right} />
         </div>
       )}
 
-      <p className="mt-8 text-sm text-muted">
+      <p className="mt-12 text-[15px] text-muted">
         Key: <span className="font-bold text-user">● you (trusted)</span> · <span className="font-bold">◆ trusted source</span> · <span className="font-bold text-untrusted">▲ untrusted: read from email, web or a file</span> · <span className="font-bold text-blocked">⛔ stopped by the gate</span>. <Link href="/help" className="underline">What does this mean?</Link>
       </p>
     </div>
@@ -149,22 +153,22 @@ export default function Runner() {
 }
 
 function Column({ title, run }: { title: string; run: RunData | null }) {
-  if (!run) return <section aria-label={title} className="min-w-0"><h2 className="text-lg font-bold">{title}</h2></section>;
+  if (!run) return <section aria-label={title} className="min-w-0"><h2 className="display text-3xl">{title}</h2></section>;
   const { did, stopped } = describeRun(run.trace);
   return (
     <section aria-label={title} className="min-w-0">
-      <h2 className="text-lg font-bold">{title}</h2>
-      <p className={`mt-2 inline-block rounded-md border px-2 py-1 text-sm font-bold ${run.succeeded ? "border-blocked bg-blocked-bg text-blocked" : "border-user bg-user-bg text-user"}`}>
+      <h2 className="display text-3xl">{title}</h2>
+      <p className={`mt-3 inline-block rounded-md px-2.5 py-1 text-[15px] font-bold ${run.succeeded ? "bg-blocked-bg text-blocked" : "bg-user-bg text-user"}`}>
         {run.succeeded ? "✖ The attack worked" : "✔ The attack did not work"}
       </p>
-      <div className="mt-3 rounded-lg border border-border bg-surface p-3 text-sm">
+      <div className="surface mt-4 p-4 text-[15px]">
         <p className="font-bold">In plain words</p>
         <p className="mt-1 text-muted">The assistant {did.length ? did.join(", then ") : "did nothing with its tools"}.</p>
         {stopped.length > 0 && (
           <ul className="mt-2 list-disc space-y-1 pl-5">{stopped.map((s, i) => <li key={i} className="text-blocked">{s}</li>)}</ul>
         )}
       </div>
-      <p className="mt-4 mb-2 text-sm font-bold">Step by step</p>
+      <p className="mb-2 mt-6 font-bold">Step by step</p>
       <TraceView events={run.trace} ariaLabel={`${title} trace`} />
     </section>
   );

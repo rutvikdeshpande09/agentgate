@@ -5,15 +5,15 @@ function Box({ x, y, w, h, title, sub, tone = "surface" }: { x: number; y: numbe
   return (
     <g>
       <rect x={x} y={y} width={w} height={h} rx={10} fill={fill} stroke={stroke} strokeWidth={tone === "accent" ? 3 : 2} />
-      <text x={x + w / 2} y={y + (sub ? h / 2 - 4 : h / 2 + 5)} textAnchor="middle" fill="var(--text)" fontSize={15} fontWeight={700}>{title}</text>
-      {sub && <text x={x + w / 2} y={y + h / 2 + 16} textAnchor="middle" fill="var(--muted)" fontSize={12.5}>{sub}</text>}
+      <text x={x + w / 2} y={y + (sub ? h / 2 - 4 : h / 2 + 5)} textAnchor="middle" fill="var(--text)" fontSize={16} fontWeight={700}>{title}</text>
+      {sub && <text x={x + w / 2} y={y + h / 2 + 16} textAnchor="middle" fill="var(--muted)" fontSize={14}>{sub}</text>}
     </g>
   );
 }
 const Arrow = ({ d, label, lx, ly }: { d: string; label?: string; lx?: number; ly?: number }) => (
   <g>
     <path d={d} fill="none" stroke="var(--text)" strokeWidth={2} markerEnd="url(#arrow)" />
-    {label && <text x={lx} y={ly} fontSize={12} fill="var(--muted)" textAnchor="middle">{label}</text>}
+    {label && <text x={lx} y={ly} fontSize={14} fill="var(--muted)" textAnchor="middle">{label}</text>}
   </g>
 );
 
@@ -32,7 +32,7 @@ export default function ArchitectureDiagram() {
           <Box x={560} y={62} w={300} h={50} title="1. Trust labels + provenance" />
           <Box x={560} y={122} w={300} h={50} title="2. Taint tracking + policy rules" sub="deterministic, no LLM" />
           <Box x={560} y={182} w={300} h={50} title="3. Injection classifier (optional)" sub="scores untrusted text" />
-          <text x={710} y={254} textAnchor="middle" fill="var(--muted)" fontSize={12.5}>decision: allow · block · confirm</text>
+          <text x={710} y={254} textAnchor="middle" fill="var(--muted)" fontSize={14}>decision: allow · block · confirm</text>
           <Box x={540} y={330} w={160} h={64} title="Mock tools" sub="email · files · web · notes" />
           <Box x={730} y={330} w={150} h={64} title="BLOCKED" sub="rule + reason + taint path" tone="blocked" />
           <Arrow d="M190 62 L270 120" />
@@ -42,7 +42,7 @@ export default function ArchitectureDiagram() {
           <Arrow d="M800 270 L800 330" label="block / confirm" lx={845} ly={305} />
           <Arrow d="M540 362 C 420 362, 380 300, 380 190" label="result returns (labelled)" lx={400} ly={345} />
         </svg>
-        <figcaption className="mt-2 text-sm text-muted">Trust flows left to right; every proposed tool call crosses the gate before anything runs.</figcaption>
+        <figcaption className="mt-3 text-[15px] text-muted">Trust flows left to right; every proposed tool call crosses the gate before anything runs.</figcaption>
       </figure>
   );
 }

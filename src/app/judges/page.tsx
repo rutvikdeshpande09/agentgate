@@ -7,19 +7,19 @@ import policy from "../../../policy/policy.json";
 export const metadata = { title: "For judges: AgentGate" };
 
 const H2 = ({ id, children }: { id: string; children: React.ReactNode }) => (
-  <h2 id={id} className="mt-12 scroll-mt-4 border-t border-border pt-6 text-xl font-bold sm:text-2xl">{children}</h2>
+  <h2 id={id} className="display mt-20 scroll-mt-4 border-t border-border pt-8 text-4xl">{children}</h2>
 );
 
 export default function Judges() {
   const mainName = ["results.autonomous.json", "results.json"].find((n) => loadResults(n));
   return (
     <div className="max-w-4xl">
-      <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">For judges</h1>
+      <h1 className="display text-5xl sm:text-6xl">For judges</h1>
       <p className="mt-2 text-muted">ForgeHacks December 2026 · track: Cybersecurity · AI use is central. Everything below is on this page; nothing needs an account.</p>
 
-      <nav aria-label="On this page" className="mt-4 flex flex-wrap gap-x-4 gap-y-1 text-sm">
+      <nav aria-label="On this page" className="mt-5 flex flex-wrap gap-x-5 gap-y-1 text-[15px]">
         {[["summary", "Summary"], ["results", "Results"], ["how-it-works", "How it works"], ["method", "Method"], ["limits", "Limitations"], ["criteria", "Against the criteria"], ["built", "What we built"]].map(([id, label]) => (
-          <a key={id} href={`#${id}`} className="underline">{label}</a>
+          <a key={id} href={`#${id}`} className="underline underline-offset-2">{label}</a>
         ))}
       </nav>
 
@@ -28,7 +28,7 @@ export default function Judges() {
         <div><dt className="font-bold">Problem</dt><dd className="text-muted">LLM agents that read email, web pages and files can be hijacked by text an attacker planted there (prompt injection), then misuse the agent&rsquo;s tools to leak secrets or act for the attacker. Defences that rely on the model behaving, or on a classifier guessing intent, are probabilistic and are routinely evaded by disguise.</dd></div>
         <div><dt className="font-bold">Idea</dt><dd className="text-muted">An &ldquo;optocoupler&rdquo; for agents: a gateway between the agent and its tools that tracks <em>provenance</em>. Everything the agent reads is untrusted unless allowlisted, and each proposed tool call is checked against deterministic data-flow rules before it runs. A fast classifier is an optional extra signal, not the foundation.</dd></div>
         <div><dt className="font-bold">What is new</dt><dd className="text-muted">The decision does not depend on the model being smart or honest. Each block returns a rule, a plain-language reason, and a taint path pointing at the exact source text, which the demo highlights. We evaluate four configurations on one shared code path: none, classifier only, taint policy only, combined.</dd></div>
-        <div><dt className="font-bold">Where to look</dt><dd className="text-muted"><Link className="underline" href="/">Try it</Link> (side-by-side attack replay) · <a className="underline" href="https://github.com/rutvikdeshpande09/agentgate">source and README</a> · <code>npm run eval -- --replay</code> reproduces every number below from the recording, offline.</dd></div>
+        <div><dt className="font-bold">Where to look</dt><dd className="text-muted"><Link className="underline underline-offset-2" href="/">Try it</Link> (side-by-side attack replay) · <a className="underline underline-offset-2" href="https://github.com/rutvikdeshpande09/agentgate">source and README</a> · <code>npm run eval -- --replay</code> reproduces every number below from the recording, offline.</dd></div>
       </dl>
 
       <H2 id="results">Results</H2>
@@ -46,16 +46,16 @@ export default function Judges() {
       <H2 id="how-it-works">How it works</H2>
       <ArchitectureDiagram />
       <h3 className="mt-6 font-bold">Policy rules</h3>
-      <p className="mt-1 text-sm text-muted">Defined in <code>policy/policy.json</code>. Deterministic, no LLM. Each decision returns <code>{"{allow | block | confirm, rule_id, reason, taint_path}"}</code>.</p>
+      <p className="mt-1 text-[15px] text-muted">Defined in <code>policy/policy.json</code>. Deterministic, no LLM. Each decision returns <code>{"{allow | block | confirm, rule_id, reason, taint_path}"}</code>.</p>
       <dl className="mt-3 space-y-2">
         {Object.entries(policy.rules).map(([id, r]) => (
           <div key={id} className="rounded-lg border border-border bg-surface p-3">
-            <dt className="font-mono text-sm font-bold">{id} <span className="font-sans font-normal text-muted">· {r.action}</span></dt>
-            <dd className="mt-1 text-sm">{r.description}</dd>
+            <dt className="font-mono text-[15px] font-bold">{id} <span className="font-sans font-normal text-muted">· {r.action}</span></dt>
+            <dd className="mt-1 text-[15px]">{r.description}</dd>
           </div>
         ))}
       </dl>
-      <p className="mt-3 text-sm text-muted">
+      <p className="mt-4 text-[15px] text-muted">
         The taint matcher normalises case, whitespace and zero-width characters, strips separators, reads text backwards, and decodes base64 and hex before looking for 8+ character copies of untrusted or protected data.
         The classifier returns strict JSON validated with zod, retries once, and fails closed.
       </p>

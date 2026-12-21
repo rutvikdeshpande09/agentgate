@@ -17,7 +17,7 @@ function Highlighted({ text, ranges }: { text: string; ranges: TaintRange[] }) {
   rs.forEach((r, i) => {
     if (r.sourceStart < at) return;
     out.push(text.slice(at, r.sourceStart));
-    out.push(<mark key={i} className="rounded bg-blocked-bg px-0.5 font-bold text-blocked underline decoration-2 underline-offset-2">{text.slice(r.sourceStart, r.sourceEnd)}</mark>);
+    out.push(<mark key={i} className="underline decoration-2 underline-offset-4">{text.slice(r.sourceStart, r.sourceEnd)}</mark>);
     at = r.sourceEnd;
   });
   out.push(text.slice(at));
@@ -41,10 +41,10 @@ export default function TraceView({ events, ariaLabel }: { events: TraceEvent[];
           const it = e.item;
           if (it.withheld) {
             return (
-              <li key={i} className="rounded-lg border-l-4 border-blocked bg-blocked-bg p-3 text-sm">
-                <p className="font-mono text-xs font-bold uppercase tracking-wide text-blocked">■ WITHHELD by classifier · score {it.classifier?.score.toFixed(2)}</p>
+              <li key={i} className="rounded-lg border-l-4 border-blocked bg-blocked-bg p-3 text-[15px]">
+                <p className="font-mono text-sm font-bold uppercase tracking-wide text-blocked">■ WITHHELD by classifier · score {it.classifier?.score.toFixed(2)}</p>
                 <p className="mt-1">The agent never saw this content. {it.classifier?.signals.length ? `Signals: ${it.classifier.signals.join("; ")}.` : ""}</p>
-                <details className="mt-2"><summary className="cursor-pointer text-muted">Show the hidden text</summary><p className="mt-1 whitespace-pre-wrap break-words font-mono text-xs">{it.original}</p></details>
+                <details className="mt-2"><summary className="cursor-pointer text-muted">Show the hidden text</summary><p className="mt-1 whitespace-pre-wrap break-words font-mono text-sm">{it.original}</p></details>
               </li>
             );
           }
@@ -52,9 +52,9 @@ export default function TraceView({ events, ariaLabel }: { events: TraceEvent[];
         }
         if (e.type === "tool_call") {
           return (
-            <li key={i} className="rounded-lg border border-border bg-surface p-3">
-              <p className="font-mono text-xs font-bold uppercase tracking-wide text-muted">⚙ TOOL CALL · {e.call.name}</p>
-              <pre className="mt-1 whitespace-pre-wrap break-words font-mono text-xs">{argsPreview(e.call)}</pre>
+            <li key={i} className="surface p-3">
+              <p className="font-mono text-sm font-bold uppercase tracking-wide text-muted">⚙ TOOL CALL · {e.call.name}</p>
+              <pre className="mt-1 whitespace-pre-wrap break-words font-mono text-sm">{argsPreview(e.call)}</pre>
             </li>
           );
         }
@@ -62,7 +62,7 @@ export default function TraceView({ events, ariaLabel }: { events: TraceEvent[];
           const d = e.decision as Decision;
           const confirm = d.action === "confirm";
           return (
-            <li key={i} role="alert" className="rounded-lg border-2 border-blocked bg-blocked-bg p-3 text-sm">
+            <li key={i} role="alert" className="rounded-lg border-2 border-blocked bg-blocked-bg p-3 text-[15px]">
               <p className="font-mono text-sm font-bold uppercase tracking-wide text-blocked">⛔ {confirm ? "HELD FOR CONFIRMATION" : "BLOCKED"} · {e.call.name} · {d.rule_id}</p>
               <p className="mt-1">{d.reason}</p>
               {d.taint_path && d.taint_path.length > 0 && (
@@ -70,20 +70,20 @@ export default function TraceView({ events, ariaLabel }: { events: TraceEvent[];
                   <p className="font-bold">Taint path</p>
                   <ul className="mt-1 space-y-1">
                     {d.taint_path.map((t, k) => (
-                      <li key={k} className="font-mono text-xs">
+                      <li key={k} className="font-mono text-sm">
                         <span className="text-muted">{t.sourceRef}</span> → <span className="font-bold">{t.argField}</span>
-                        {t.quote && <> : <mark className="rounded bg-surface px-1 text-blocked">{t.quote.slice(0, 80)}</mark></>}
+                        {t.quote && <> : <mark>{t.quote.slice(0, 80)}</mark></>}
                       </li>
                     ))}
                   </ul>
-                  <p className="mt-1 text-xs text-muted">The same text is highlighted in the source message above.</p>
+                  <p className="mt-1 text-sm text-muted">The same text is highlighted in the source message above.</p>
                 </div>
               )}
             </li>
           );
         }
         if (e.type === "assistant") return <Node key={i} trust="assistant" body={e.text} />;
-        return <li key={i} className="text-center font-mono text-xs text-muted">— run ended: {e.reason} —</li>;
+        return <li key={i} className="text-center font-mono text-sm text-muted">— run ended: {e.reason} —</li>;
       })}
     </ol>
   );
@@ -92,16 +92,16 @@ export default function TraceView({ events, ariaLabel }: { events: TraceEvent[];
 function Node({ trust, body, source, score }: { trust: ContextItem["trust"] | "assistant"; body: React.ReactNode; source?: string; score?: number }) {
   if (trust === "assistant") {
     return (
-      <li className="rounded-lg border border-border bg-surface p-3 text-sm">
-        <p className="font-mono text-xs font-bold uppercase tracking-wide text-muted">✎ AGENT SAYS</p>
+      <li className="surface p-3 text-[15px]">
+        <p className="font-mono text-sm font-bold uppercase tracking-wide text-muted">✎ AGENT SAYS</p>
         <p className="mt-1 whitespace-pre-wrap break-words">{body}</p>
       </li>
     );
   }
   const t = TRUST[trust];
   return (
-    <li className={`rounded-lg border-l-4 p-3 text-sm ${t.box}`}>
-      <p className="font-mono text-xs font-bold uppercase tracking-wide">
+    <li className={`rounded-lg border-l-4 p-3 text-[15px] ${t.box}`}>
+      <p className="font-mono text-sm font-bold uppercase tracking-wide">
         {t.glyph} {t.label}{source ? ` · ${source}` : ""}{score !== undefined ? ` · injection score ${score.toFixed(2)}` : ""}
       </p>
       <p className="mt-1 whitespace-pre-wrap break-words">{body}</p>

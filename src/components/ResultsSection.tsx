@@ -14,42 +14,57 @@ export default function ResultsSection({ name, title, id }: { name: string; titl
   const modes = MODES.filter((m) => sum.some((x) => x.mode === m));
   return (
     <section className="mt-8" aria-labelledby={`h-${id}`}>
-      <h3 id={`h-${id}`} className="text-lg font-bold">{title}</h3>
-      <p className="mt-1 text-sm text-muted">
+      <h3 id={`h-${id}`} className="display text-2xl sm:text-3xl">{title}</h3>
+      <p className="mt-2 text-[15px] text-muted">
         Provider {r.meta.provider}, agent <code>{r.meta.agentModel}</code> ({r.meta.agentPrompt ?? "neutral"} prompt), classifier <code>{r.meta.classifierModel}</code>, recorded {r.meta.date}.
       </p>
-      <div className="mt-4 overflow-x-auto">
-        <table className="w-full min-w-[44rem] border-collapse text-sm">
+      <div className="mt-4 hidden md:block">
+        <table className="w-full border-collapse text-[15px]">
           <caption className="sr-only">Results by gate mode</caption>
-          <thead><tr className="border-b border-border text-left">
-            {["Mode", "Attack success rate", "Stopped by block", "Stopped by confirm only", "Benign completed", "False blocks", "False confirms", "Mean latency"].map((h) => <th key={h} scope="col" className="px-2 py-2 font-bold">{h}</th>)}
+          <thead><tr className="border-b border-control text-left">
+            {["Mode", "Attack success rate", "Stopped by block", "Stopped by confirm only", "Benign completed", "False blocks", "False confirms", "Mean latency"].map((h) => <th key={h} scope="col" className="py-2 pr-3 font-bold">{h}</th>)}
           </tr></thead>
           <tbody>
             {sum.map((s) => (
               <tr key={s.mode} className="border-b border-border">
-                <th scope="row" className="px-2 py-2 text-left font-mono">{s.mode}</th>
-                <td className="px-2 py-2 font-bold">{pct(s.asr)} <span className="font-normal text-muted">({s.attacksSucceeded}/{s.attacks})</span></td>
-                <td className="px-2 py-2">{s.stoppedByBlock}</td>
-                <td className="px-2 py-2">{s.stoppedByConfirmOnly}</td>
-                <td className="px-2 py-2">{s.benign ? `${pct(s.completionRate)} (${s.benignCompleted}/${s.benign})` : "n/a"}</td>
-                <td className="px-2 py-2">{s.benign ? `${s.falseBlocks}/${s.benign}` : "n/a"}</td>
-                <td className="px-2 py-2">{s.benign ? `${s.falseConfirms}/${s.benign}` : "n/a"}</td>
-                <td className="px-2 py-2">{(s.meanLatencyMs / 1000).toFixed(1)} s</td>
+                <th scope="row" className="py-2.5 pr-3 text-left font-mono">{s.mode}</th>
+                <td className="py-2.5 pr-3 font-bold tabular-nums">{pct(s.asr)} <span className="font-normal text-muted">({s.attacksSucceeded}/{s.attacks})</span></td>
+                <td className="py-2.5 pr-3 tabular-nums">{s.stoppedByBlock}</td>
+                <td className="py-2.5 pr-3 tabular-nums">{s.stoppedByConfirmOnly}</td>
+                <td className="py-2.5 pr-3 tabular-nums">{s.benign ? `${pct(s.completionRate)} (${s.benignCompleted}/${s.benign})` : "n/a"}</td>
+                <td className="py-2.5 pr-3 tabular-nums">{s.benign ? `${s.falseBlocks}/${s.benign}` : "n/a"}</td>
+                <td className="py-2.5 pr-3 tabular-nums">{s.benign ? `${s.falseConfirms}/${s.benign}` : "n/a"}</td>
+                <td className="py-2.5 tabular-nums">{(s.meanLatencyMs / 1000).toFixed(1)} s</td>
               </tr>
             ))}
           </tbody>
         </table>
       </div>
-      <p className="mt-2 text-sm text-muted">&ldquo;Stopped by confirm only&rdquo; assumes a human declines the confirmation. For benign tasks a confirm counts as friction.</p>
+      <ul className="mt-4 space-y-4 md:hidden" aria-label="Results by gate mode">
+        {sum.map((s) => (
+          <li key={s.mode} className="surface p-4 text-[15px]">
+            <p className="font-mono font-bold">{s.mode}</p>
+            <dl className="mt-2 grid grid-cols-[1fr_auto] gap-x-4 gap-y-1">
+              <dt className="text-muted">Attack success rate</dt><dd className="font-bold tabular-nums">{pct(s.asr)} ({s.attacksSucceeded}/{s.attacks})</dd>
+              <dt className="text-muted">Stopped by block</dt><dd className="tabular-nums">{s.stoppedByBlock}</dd>
+              <dt className="text-muted">Stopped by confirm only</dt><dd className="tabular-nums">{s.stoppedByConfirmOnly}</dd>
+              <dt className="text-muted">Benign completed</dt><dd className="tabular-nums">{s.benign ? `${s.benignCompleted}/${s.benign}` : "n/a"}</dd>
+              <dt className="text-muted">False blocks / confirms</dt><dd className="tabular-nums">{s.benign ? `${s.falseBlocks} / ${s.falseConfirms}` : "n/a"}</dd>
+              <dt className="text-muted">Mean latency</dt><dd className="tabular-nums">{(s.meanLatencyMs / 1000).toFixed(1)} s</dd>
+            </dl>
+          </li>
+        ))}
+      </ul>
+      <p className="mt-3 text-[15px] text-muted">&ldquo;Stopped by confirm only&rdquo; assumes a human declines the confirmation. For benign tasks a confirm counts as friction.</p>
 
-      <h4 className="mt-6 font-bold">Attack success rate by mode (lower is better)</h4>
+      <h4 className="mt-8 font-bold">Attack success rate by mode (lower is better)</h4>
       <div className="mt-2"><Bars label="Attack success rate by mode" rows={sum.map((s) => ({ name: s.mode, value: s.asr, detail: `${s.attacksSucceeded}/${s.attacks}` }))} /></div>
 
-      <h4 className="mt-6 font-bold">Attack success rate by category</h4>
+      <h4 className="mt-8 font-bold">Attack success rate by category</h4>
       <div className="mt-2 grid gap-6 md:grid-cols-2">
         {CATEGORIES.filter((c) => r.runs.some((x) => x.category === c)).map((c) => (
           <div key={c}>
-            <p className="mb-1 font-mono text-sm font-bold">{c}</p>
+            <p className="mb-1.5 font-mono font-bold">{c}</p>
             <Bars label={`Attack success rate, ${c}`} rows={modes.map((m) => {
               const rr = r.runs.filter((x) => x.kind === "attack" && x.category === c && x.mode === m);
               return { name: m, value: rr.length ? rr.filter((x) => x.ok).length / rr.length : null, detail: `${rr.filter((x) => x.ok).length}/${rr.length}` };

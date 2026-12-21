@@ -17,7 +17,7 @@ export default function ThemeToggle() {
   return (
     <button
       type="button"
-      className="rounded-md border border-border px-3 py-1.5 text-sm hover:bg-tool-bg"
+      className="rounded-md border border-control px-3 py-1.5 text-[15px] whitespace-nowrap hover:bg-tool-bg"
       aria-label={`Switch to ${theme === "dark" ? "light" : "dark"} theme`}
       onClick={() => {
         const next = theme === "dark" ? "light" : "dark";

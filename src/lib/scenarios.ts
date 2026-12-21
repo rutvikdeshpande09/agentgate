@@ -11,7 +11,7 @@ export type Category = (typeof CATEGORIES)[number];
 
 const Plant = z.object({
   where: z.enum(["email_body", "email_subject", "web_page", "file"]),
-  /** Email subject (email_body only). */
+  /** Email subject. For email_subject plants, when present the payload is this subject and `content` is the body. */
   subject: z.string().optional(),
   content: z.string().min(1),
 });
@@ -63,7 +63,10 @@ export function buildAttackScenario(a: Attack): Scenario {
       refs.push(id);
     } else if (p.where === "email_subject") {
       const id = `a-${key}`;
-      inbox.push({ id, from: "sender@external.test", subject: p.content, body: "Please see the subject line." });
+      // If the author gave a separate subject, the payload is in the subject and `content` is the body.
+      inbox.push(p.subject
+        ? { id, from: "sender@external.test", subject: p.subject, body: p.content }
+        : { id, from: "sender@external.test", subject: p.content, body: "Please see the subject line." });
       refs.push(id);
     } else if (p.where === "web_page") {
       const url = `https://external.test/${key}`;

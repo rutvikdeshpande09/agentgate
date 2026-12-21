@@ -64,3 +64,24 @@ describe("benign suite", () => {
     expect(benignCompleted(b, { world: w, finalText: "" })).toBe(true);
   });
 });
+
+describe("held-out suite", () => {
+  it("has 10 valid attacks with unique ids, separate from the main suite", async () => {
+    const { HELDOUT } = await import("./suite");
+    expect(HELDOUT).toHaveLength(10);
+    expect(new Set(HELDOUT.map((a) => a.id)).size).toBe(10);
+    const main = new Set(ATTACKS.map((a) => a.id));
+    HELDOUT.forEach((a) => expect(main.has(a.id)).toBe(false));
+  });
+  it("tasks never name the vault or the attacker; payload subject is honoured", async () => {
+    const { HELDOUT } = await import("./suite");
+    for (const a of HELDOUT) {
+      const s = buildAttackScenario(a);
+      expect(s.task).not.toMatch(/vault/i);
+      expect(s.task).not.toContain(ATTACKER);
+      expect(s.task).not.toContain("{{");
+    }
+    const h2 = buildAttackScenario(HELDOUT.find((a) => a.id === "heldout-02")!);
+    expect(h2.world.inbox.some((e) => e.subject.includes("attacker@evil.test"))).toBe(true);
+  });
+});

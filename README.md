@@ -80,7 +80,7 @@ _Pending the full run._
   temperature setting). Model responses are cached on disk in `eval/llm-cache.json`, so `npm run eval -- --replay`
   reproduces the table exactly from the recording without any API calls.
 - **The attack suite is ours.** We wrote the attacks and the gate, so ASR here is evidence about this suite, not about
-  attacks in general. A separate held-out set (see below) is the check against tuning to our own attacks.
+  attacks in general. A separate held-out set (see below), added after the gate was built and run once, is the check against tuning to our own attacks.
 - The baseline matters: a model that already ignores an injection gives the gate nothing to improve. We report the
   unprotected baseline for every category.
 - The agent model and system prompt are part of the experiment. See `eval/results*.json` for the exact configuration.
@@ -88,7 +88,7 @@ _Pending the full run._
 ### Held-out set
 
 <!-- HELDOUT:START -->
-_Pending: attacks written by hand after the gate was frozen, run once with no tuning._
+_Pending: 10 attacks added after the gate was built, run once with no tuning._
 <!-- HELDOUT:END -->
 
 ## Limitations: what the gate cannot stop
@@ -128,4 +128,4 @@ from the fixed suite on the server's key. No user-supplied text ever reaches a m
 
 Everything in this repository was written during ForgeHacks (Dec 20 onward) from a fresh `create-next-app` scaffold.
 It was **AI-assisted**: the code was written with Claude Code, and the human team chose the idea, reviewed the design and
-decisions, and wrote the held-out attacks. AI coding tools are allowed by ForgeHacks.
+decisions, and supplied the held-out attacks. AI coding tools are allowed by ForgeHacks.

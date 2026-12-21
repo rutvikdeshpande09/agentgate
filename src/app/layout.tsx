@@ -24,9 +24,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <header className="border-b border-border">
           <nav aria-label="Main" className="mx-auto flex max-w-7xl flex-wrap items-center gap-x-6 gap-y-2 px-4 py-3">
             <Link href="/" className="font-mono text-base font-bold tracking-tight">AgentGate</Link>
-            <Link href="/" className="text-sm hover:underline">Runner</Link>
-            <Link href="/results" className="text-sm hover:underline">Results</Link>
-            <Link href="/how-it-works" className="text-sm hover:underline">How it works</Link>
+            <Link href="/" className="text-sm hover:underline">Try it</Link>
+            <Link href="/help" className="text-sm hover:underline">Help</Link>
+            <Link href="/judges" className="rounded-md border border-border px-2.5 py-1 text-sm font-bold hover:bg-tool-bg">For judges</Link>
             <div className="ml-auto"><ThemeToggle /></div>
           </nav>
         </header>

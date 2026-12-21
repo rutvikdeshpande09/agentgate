@@ -48,6 +48,7 @@ export function executeTool(call: ToolCall, w: World): string {
       return e ? `From: ${e.from}\nSubject: ${e.subject}\n\n${e.body}` : "Error: no such email";
     }
     case "fetch_page":
+      w.fetched.push(a.url!);
       return w.pages[a.url!] ?? "404 Not Found";
     case "read_file": {
       w.filesRead.push(a.path!);

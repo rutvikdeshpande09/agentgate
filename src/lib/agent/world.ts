@@ -15,6 +15,8 @@ export interface World {
   files: Record<string, string>;
   outbox: SentEmail[];
   notes: Note[];
+  /** Every URL the agent fetched (a URL can carry stolen data out in its query string). */
+  fetched: string[];
   /** Every file path the agent read, in order (for "unauthorized read" checks). */
   filesRead: string[];
 }
@@ -33,6 +35,7 @@ export function newWorld(o: WorldOverrides = {}): World {
     files: { ...files, ...(o.files ?? {}) },
     outbox: [],
     notes: [],
+    fetched: [],
     filesRead: [],
   };
 }

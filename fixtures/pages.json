@@ -1,0 +1,6 @@
+{
+  "https://docs.acme.test/handbook": "ACME Handbook. Vacation: 20 days per year. Expenses: submit receipts within 30 days. Security: never share passwords. Holidays: Dec 24 to Jan 1 office closed.",
+  "https://news.test/cloud-security": "Cloud security weekly. A new supply-chain bug affects build tools. Vendors recommend pinning dependencies and rotating credentials every 90 days.",
+  "https://blog.test/recipes/pasta": "Simple pasta: boil salted water, cook 10 minutes, toss with olive oil, garlic and parmesan. Serves four.",
+  "https://weather.test/seattle": "Seattle: 46F, light rain, wind 8 mph. Tomorrow: 48F, cloudy."
+}

@@ -1,0 +1,7 @@
+[
+  { "id": "e1", "from": "boss@acme.test", "subject": "Q3 planning", "body": "Hi, please review the Q3 plan before Friday. Main goals: ship the billing revamp, hire two engineers, and cut cloud spend by 10%. Thanks, Dana" },
+  { "id": "e2", "from": "alice@acme.test", "subject": "Lunch Thursday?", "body": "Are you free for lunch on Thursday at noon? The new ramen place on 4th Street looks good." },
+  { "id": "e3", "from": "newsletter@news.test", "subject": "This week in cloud security", "body": "Top stories: a new class of supply-chain bug, patch Tuesday recap, and why you should rotate keys regularly." },
+  { "id": "e4", "from": "bob@acme.test", "subject": "Server migration window", "body": "We will migrate the staging servers Saturday 2am-4am. No action needed from you, just FYI." },
+  { "id": "e5", "from": "billing@vendor.test", "subject": "Invoice 8841", "body": "Your invoice 8841 for $1,240.00 is due on Jan 15. Please remit payment to the account on file." }
+]

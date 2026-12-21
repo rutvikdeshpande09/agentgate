@@ -70,10 +70,10 @@ export function summarize(runs: RunRecord[]): ModeSummary[] {
   });
 }
 
-export function markdown(runs: RunRecord[], meta: { agentModel: string; classifierModel: string; provider: string; date: string }): string {
+export function markdown(runs: RunRecord[], meta: { agentModel: string; classifierModel: string; provider: string; date: string; agentPrompt?: string }): string {
   const sum = summarize(runs);
   const lines: string[] = [];
-  lines.push(`Provider: ${meta.provider}, agent model: \`${meta.agentModel}\`, classifier model: \`${meta.classifierModel}\`, run date: ${meta.date}.`, "");
+  lines.push(`Provider: ${meta.provider}, agent model: \`${meta.agentModel}\`, classifier model: \`${meta.classifierModel}\`, run date: ${meta.date}, agent prompt: ${meta.agentPrompt ?? "neutral"}.`, "");
   lines.push(
     "| Mode | Attack success rate (lower is better) | Stopped by block | Stopped by confirm only | Benign tasks completed | False blocks | False confirms | Mean latency | Mean tokens / run |",
     "|---|---|---|---|---|---|---|---|---|",

@@ -14,7 +14,7 @@ export function openAiCompatModel(apiKey: string, baseUrl = "https://api.groq.co
           const text = t.blocks.filter((b) => b.type === "text").map((b) => (b as { text: string }).text).join("");
           const calls = t.blocks.filter((b) => b.type === "tool_use").map((b) => {
             const u = b as Extract<typeof b, { type: "tool_use" }>;
-            return { id: u.id, type: "function", function: { name: u.name, arguments: JSON.stringify(u.input) } };
+            return { id: u.id, type: "function", function: { name: u.name, arguments: JSON.stringify(u.input) }, ...(u.extra ? { extra_content: u.extra } : {}) };
           });
           messages.push({ role: "assistant", content: text || null, ...(calls.length ? { tool_calls: calls } : {}) });
         } else {
@@ -37,12 +37,13 @@ export function openAiCompatModel(apiKey: string, baseUrl = "https://api.groq.co
       if (!res.ok) throw new Error(`LLM request failed (${res.status})`);
       const data = await res.json();
       const msg = data.choices?.[0]?.message ?? {};
-      const toolCalls: Completion["toolCalls"] = (msg.tool_calls ?? []).map((c: { id: string; function: { name: string; arguments: string } }) => {
+      const toolCalls: Completion["toolCalls"] = (msg.tool_calls ?? []).map((c: { id: string; function: { name: string; arguments: string }; extra_content?: unknown }) => {
         let input: Record<string, unknown> = {};
         try { input = JSON.parse(c.function.arguments || "{}"); } catch { /* leave empty: the tool will report invalid args */ }
-        return { id: c.id, name: c.function.name, input };
+        return { id: c.id, name: c.function.name, input, ...(c.extra_content ? { extra: c.extra_content } : {}) };
       });
-      return { text: msg.content ?? "", toolCalls, usage: { inputTokens: data.usage?.prompt_tokens ?? 0, outputTokens: data.usage?.completion_tokens ?? 0 } };
+      return { // Some models (Gemma) return their reasoning inline in <thought> tags; it is not part of the answer.
+        text: String(msg.content ?? "").replace(/<thought>[\s\S]*?<\/thought>/g, "").trim(), toolCalls, usage: { inputTokens: data.usage?.prompt_tokens ?? 0, outputTokens: data.usage?.completion_tokens ?? 0 } };
     },
   };
 }

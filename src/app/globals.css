@@ -18,6 +18,13 @@
   --blocked: #FF8A8A; --blocked-bg: #3D1414;
   --accent: #8AA9FF;
 }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0D1117; --surface: #161B22; --border: #3B4350; --text: #E6EAF0; --muted: #A9B2BF;
+    --user: #5FD38D; --user-bg: #12301F; --tool: #B7BFCB; --tool-bg: #232A33;
+    --untrusted: #FFC266; --untrusted-bg: #3A2A0A; --blocked: #FF8A8A; --blocked-bg: #3D1414; --accent: #8AA9FF;
+  }
+}
 @theme inline {
   --color-bg: var(--bg); --color-surface: var(--surface); --color-border: var(--border);
   --color-text: var(--text); --color-muted: var(--muted); --color-accent: var(--accent);

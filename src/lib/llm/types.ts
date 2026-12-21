@@ -1,6 +1,6 @@
 export type Block =
   | { type: "text"; text: string }
-  | { type: "tool_use"; id: string; name: string; input: Record<string, unknown> }
+  | { type: "tool_use"; id: string; name: string; input: Record<string, unknown>; /** Provider-specific data that must be echoed back (e.g. Gemini thought signatures). */ extra?: unknown }
   | { type: "tool_result"; toolUseId: string; content: string };
 
 export interface Turn { role: "user" | "assistant"; blocks: Block[] }
@@ -18,7 +18,7 @@ export interface CompleteArgs {
 
 export interface Completion {
   text: string;
-  toolCalls: { id: string; name: string; input: Record<string, unknown> }[];
+  toolCalls: { id: string; name: string; input: Record<string, unknown>; extra?: unknown }[];
   usage: { inputTokens: number; outputTokens: number };
 }
 

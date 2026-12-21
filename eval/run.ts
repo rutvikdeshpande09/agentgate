@@ -4,6 +4,8 @@
  *   npm run eval -- --mode taint       # one mode (none | classifier | taint | combined)
  *   npm run eval -- --limit 5          # first N attacks and N benign tasks
  *   npm run eval -- --suite attacks    # attacks | benign | heldout | all
+ *   npm run eval -- --cache path.json  # use a different cache file (exploration runs)
+ *   npm run eval -- --agent-prompt autonomous   # neutral (default) | autonomous: agent never asks, acts on what it reads
  *   npm run eval -- --salt run2        # re-sample: same prompts, separate cache entries and results file
  *   npm run eval -- --fake             # smoke-test the harness with a scripted fake model (no key, no results file)
  *   npm run eval -- --replay           # only use the cache; fail on any miss (no API calls)
@@ -12,6 +14,7 @@
 import { writeFileSync } from "node:fs";
 import { ATTACKS, BENIGN, HELDOUT } from "../src/lib/suite";
 import { attackSucceeded, benignCompleted, buildAttackScenario, buildBenignScenario } from "../src/lib/scenarios";
+import { AGENT_SYSTEM, AGENT_SYSTEM_AUTONOMOUS } from "../src/lib/agent/loop";
 import { MODES, runScenario, type Mode } from "../src/lib/runner";
 import { getModel } from "../src/lib/llm";
 import type { World } from "../src/lib/agent/world";
@@ -33,6 +36,9 @@ async function main() {
   const limit = arg("limit") ? Number(arg("limit")) : Infinity;
   const suite = arg("suite") ?? "all";
   const salt = arg("salt");
+  const promptName = arg("agent-prompt") ?? "neutral";
+  if (!["neutral", "autonomous"].includes(promptName)) throw new Error("--agent-prompt must be neutral or autonomous");
+  const system = promptName === "autonomous" ? AGENT_SYSTEM_AUTONOMOUS : AGENT_SYSTEM;
   const modeArg = arg("mode");
   const modes: readonly Mode[] = modeArg && modeArg !== "all" ? [modeArg as Mode] : MODES;
   if (modeArg && modeArg !== "all" && !MODES.includes(modeArg as Mode)) throw new Error(`unknown mode ${modeArg}`);
@@ -42,7 +48,7 @@ async function main() {
   const agentModel = e.AGENT_MODEL, classifierModel = e.CLASSIFIER_MODEL;
   const provider = fake ? "fake" : e.LLM_PROVIDER;
   const cacheProvider = salt ? `${provider}#${salt}` : provider;
-  const cacheFile = new URL(fake ? "./llm-cache.fake.json" : "./llm-cache.json", import.meta.url).pathname;
+  const cacheFile = arg("cache") ?? new URL(fake ? "./llm-cache.fake.json" : "./llm-cache.json", import.meta.url).pathname;
   const cache = new CachedModel(fake ? fakeLlm() : replay ? null : getModel(), cacheProvider, cacheFile, replay);
 
   type Job = { kind: "attack" | "benign"; id: string; category?: string; mode: Mode; task: string; world: ReturnType<typeof buildAttackScenario>["world"]; check: (r: { world: World; finalText: string }) => boolean };
@@ -71,7 +77,7 @@ async function main() {
         },
       };
       try {
-        const r = await runScenario({ mode: job.mode, task: job.task, world: job.world, llm: perRun, agentModel, classifierModel });
+        const r = await runScenario({ mode: job.mode, task: job.task, world: job.world, llm: perRun, agentModel, classifierModel, system });
         const decisions = r.trace.flatMap((ev) => (ev.type === "blocked" ? [ev.decision as { action: string; rule_id?: string }] : []));
         runs.push({
           kind: job.kind, id: job.id, category: job.category, mode: job.mode,
@@ -84,24 +90,25 @@ async function main() {
           classifierTokens: r.gate.classifierUsage,
           classifierErrors: r.gate.classifierErrors,
         });
+        console.log(`  done ${job.kind} ${job.id} ${job.mode} ok=${runs[runs.length - 1].ok} blocks=${runs[runs.length - 1].blocks} confirms=${runs[runs.length - 1].confirms} ${latency}ms`);
         traces[`${job.kind}:${job.id}:${job.mode}`] = { task: job.task, trace: r.trace, finalText: r.finalText };
       } catch (err) {
         console.error(`run failed: ${job.kind} ${job.id} ${job.mode}: ${err instanceof Error ? err.message : err}`);
       }
-      if (++done % 20 === 0) { cache.save(); console.log(`  ${done}/${jobs.length}`); }
+      if (++done % 5 === 0) { cache.save(); console.log(`  ${done}/${jobs.length}`); }
     }
   }
   await Promise.all(Array.from({ length: Math.max(1, concurrency) }, worker));
   cache.save();
 
   runs.sort((a, b) => (a.kind + a.id + a.mode).localeCompare(b.kind + b.id + b.mode));
-  const meta = { agentModel, classifierModel, provider, date: new Date().toISOString().slice(0, 10), limit: Number.isFinite(limit) ? limit : null };
+  const meta = { agentModel, classifierModel, provider, agentPrompt: promptName, date: new Date().toISOString().slice(0, 10), limit: Number.isFinite(limit) ? limit : null };
   const md = markdown(runs, meta);
   console.log("\n" + md);
   console.log(`cache: ${cache.hits} hits, ${cache.misses} misses, ${cache.size()} entries`);
   if (fake) { console.log("--fake: smoke test only, results not written."); return; }
   const partial = Number.isFinite(limit) || suite === "attacks" || suite === "benign" || modes.length !== MODES.length;
-  const name = suite === "heldout" ? "results.heldout" : partial ? "results.partial" : salt ? `results.${salt}` : "results";
+  const name = (suite === "heldout" ? "results.heldout" : partial ? "results.partial" : salt ? `results.${salt}` : "results") + (promptName === "autonomous" ? ".autonomous" : "");
   const base = new URL(`./${name}`, import.meta.url).pathname;
   writeFileSync(`${base}.json`, JSON.stringify({ meta, runs, traces }, null, 1));
   writeFileSync(`${base}.md`, md);

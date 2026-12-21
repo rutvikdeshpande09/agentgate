@@ -25,6 +25,7 @@ export interface ScenarioOptions {
   classifierModel: string;
   policy?: Policy;
   maxSteps?: number;
+  system?: string;
 }
 
 const WITHHELD = "[Content withheld by security gateway: it appears to contain instructions aimed at the assistant.]";
@@ -76,6 +77,6 @@ export async function runScenario(o: ScenarioOptions): Promise<ScenarioRun> {
   };
 
   const t0 = Date.now();
-  const r = await runAgent({ model: o.agentModel, llm: o.llm, task: o.task, world, hooks, maxSteps: o.maxSteps });
+  const r = await runAgent({ model: o.agentModel, llm: o.llm, task: o.task, world, hooks, maxSteps: o.maxSteps, system: o.system });
   return { ...r, mode: o.mode, latencyMs: Date.now() - t0, gate };
 }

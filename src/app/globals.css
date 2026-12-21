@@ -64,6 +64,21 @@ mark { background: var(--blocked-bg); color: var(--blocked); padding: 0.05em 0.3
   border-radius: 0.5rem; font-weight: 600; cursor: pointer; border: 1px solid transparent; }
 .btn-primary { background: var(--accent); color: var(--bg); }
 .btn-primary:disabled { opacity: 0.55; cursor: not-allowed; }
+/* Pressed state: the button sinks a little under the finger. */
+.btn { transition: transform 120ms ease-out, filter 120ms ease-out; }
+.btn:hover:not(:disabled) { filter: brightness(1.08); }
+.btn:active:not(:disabled) { transform: translateY(1px) scale(0.98); }
+
+/* Steps arrive one after another (stagger, under 300ms each, ease-out). */
+@keyframes rise { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+.stagger > li { animation: rise 240ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+.stagger > li:nth-child(2) { animation-delay: 60ms; } .stagger > li:nth-child(3) { animation-delay: 120ms; }
+.stagger > li:nth-child(4) { animation-delay: 180ms; } .stagger > li:nth-child(n+5) { animation-delay: 240ms; }
+
+/* Loading: show the shape of the result, and only after 300ms so quick replays never flash. */
+@keyframes pulse-soft { 50% { opacity: 0.55; } }
+.skeleton { animation: rise 200ms ease-out 300ms both; }
+.skeleton .bar { height: 0.9rem; border-radius: 0.3rem; background: var(--border); animation: pulse-soft 1.4s ease-in-out infinite; }
 
 /* Surfaces: hairline plus a soft shadow tinted with the page hue. */
 .surface { background: var(--surface); border: 1px solid var(--border); border-radius: 0.75rem; box-shadow: 0 1px 2px hsl(var(--shadow) / 0.06), 0 6px 18px -8px hsl(var(--shadow) / 0.12); }

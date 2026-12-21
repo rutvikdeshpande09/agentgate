@@ -138,7 +138,19 @@ export default function Runner() {
       {error && <p role="alert" className="mt-4 rounded-md bg-blocked-bg px-4 py-3 font-bold text-blocked">{error}</p>}
       {!left && !right && !error && !busy && <p className="mt-8 text-muted">Nothing has run yet. Press the button above to see the two assistants side by side.</p>}
 
-      {(left || right) && (
+      {busy && (
+        <div className="mt-10 grid gap-10 lg:grid-cols-2" role="status" aria-live="polite">
+          {["3a. No protection", `3b. Behind the gate: ${MODE_LABEL[mode]}`].map((t) => (
+            <section key={t} className="skeleton min-w-0" aria-label={t}>
+              <h2 className="display text-3xl">{t}</h2>
+              <p className="mt-3 text-[15px] text-muted">{live ? "Asking the AI model. This can take 10 to 30 seconds." : "Loading the recorded run…"}</p>
+              <div className="surface mt-4 space-y-3 p-4"><div className="bar w-2/3" /><div className="bar w-full" /><div className="bar w-5/6" /></div>
+            </section>
+          ))}
+        </div>
+      )}
+
+      {!busy && (left || right) && (
         <div className="mt-10 grid gap-10 lg:grid-cols-2" aria-live="polite">
           <Column title="3a. No protection" run={left} />
           <Column title={`3b. Behind the gate: ${MODE_LABEL[mode]}`} run={right} />

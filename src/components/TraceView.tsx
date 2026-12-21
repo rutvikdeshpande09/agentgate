@@ -34,7 +34,7 @@ export default function TraceView({ events, ariaLabel }: { events: TraceEvent[];
   for (const e of events) if (e.type === "blocked") for (const t of (e.decision as Decision).taint_path ?? []) (ranges[t.sourceId] ??= []).push(t);
 
   return (
-    <ol aria-label={ariaLabel} className="space-y-3">
+    <ol aria-label={ariaLabel} className="stagger space-y-3">
       {events.map((e, i) => {
         if (e.type === "user") return <Node key={i} trust="user" body={e.item.content} />;
         if (e.type === "tool_result") {

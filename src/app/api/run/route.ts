@@ -20,7 +20,9 @@ function limited(ip: string, max = 6, windowMs = 60_000) {
 
 /** Live run of one attack from the fixed suite (no free-text input, so nothing user-supplied reaches a model). */
 export async function POST(req: Request) {
-  const ip = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "unknown";
+  // Prefer the platform-set client IP; a client-supplied X-Forwarded-For entry must not pick our rate-limit bucket.
+  const ip = req.headers.get("x-real-ip") || req.headers.get("x-forwarded-for")?.split(",").pop()?.trim() || "unknown";
+  if (limited("global", 60, 10 * 60_000)) return Response.json({ error: "The live demo is busy. Use replay, or try again in a few minutes." }, { status: 429 });
   if (limited(ip)) return Response.json({ error: "Too many live runs. Use replay, or wait a minute." }, { status: 429 });
   let body: { id?: unknown; mode?: unknown };
   try { body = await req.json(); } catch { return Response.json({ error: "Invalid request." }, { status: 400 }); }

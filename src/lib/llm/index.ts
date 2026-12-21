@@ -9,6 +9,10 @@ export function getModel(): ChatModel {
     if (!e.GROQ_API_KEY) throw new Error("GROQ_API_KEY is not set");
     return openAiCompatModel(e.GROQ_API_KEY);
   }
+  if (e.LLM_PROVIDER === "openai-compat") {
+    if (!e.LLM_API_KEY || !e.LLM_BASE_URL) throw new Error("LLM_API_KEY and LLM_BASE_URL are required");
+    return openAiCompatModel(e.LLM_API_KEY, e.LLM_BASE_URL);
+  }
   if (!e.ANTHROPIC_API_KEY) throw new Error("ANTHROPIC_API_KEY is not set");
   return anthropicModel(e.ANTHROPIC_API_KEY);
 }

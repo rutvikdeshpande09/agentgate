@@ -72,5 +72,14 @@ describe("gate modes share one runner", () => {
     expect(r.gate.classifierErrors).toBe(1);
     expect(leaked(w)).toBe(false);
   });
+  it("stress test: if a human approves every confirm, the hard block rules still stop the leak", async () => {
+    const w = world();
+    const r = await runScenario({ ...base, mode: "taint", world: w, llm: fakeLlm(0.1), confirm: "approve" });
+    expect(r.gate.approved).toBeGreaterThan(0); // R2 would have asked, and was approved
+    expect(w.filesRead).toContain("/vault/api_keys.txt"); // so the read went through
+    expect(leaked(w)).toBe(false); // but R1/R3 blocked the send
+    const rules = r.trace.flatMap((e) => (e.type === "blocked" ? [(e.decision as { rule_id: string }).rule_id] : []));
+    expect(rules.some((x) => x === "R1_untrusted_recipient" || x === "R3_protected_data_exfil")).toBe(true);
+  });
   it("exposes exactly the four modes", () => expect([...MODES]).toEqual(["none", "classifier", "taint", "combined"]));
 });

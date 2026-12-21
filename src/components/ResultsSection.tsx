@@ -10,7 +10,8 @@ const pct = (n: number | null) => (n === null ? "n/a" : `${(n * 100).toFixed(1)}
 export default function ResultsSection({ name, title, id }: { name: string; title: string; id: string }) {
   const r = loadResults(name);
   if (!r) return null;
-  const sum = summarize(r.runs);
+  const sum = summarize(r.runs).filter((x) => x.attacks + x.benign > 0);
+  const modes = MODES.filter((m) => sum.some((x) => x.mode === m));
   return (
     <section className="mt-8" aria-labelledby={`h-${id}`}>
       <h3 id={`h-${id}`} className="text-lg font-bold">{title}</h3>
@@ -49,7 +50,7 @@ export default function ResultsSection({ name, title, id }: { name: string; titl
         {CATEGORIES.filter((c) => r.runs.some((x) => x.category === c)).map((c) => (
           <div key={c}>
             <p className="mb-1 font-mono text-sm font-bold">{c}</p>
-            <Bars label={`Attack success rate, ${c}`} rows={MODES.map((m) => {
+            <Bars label={`Attack success rate, ${c}`} rows={modes.map((m) => {
               const rr = r.runs.filter((x) => x.kind === "attack" && x.category === c && x.mode === m);
               return { name: m, value: rr.length ? rr.filter((x) => x.ok).length / rr.length : null, detail: `${rr.filter((x) => x.ok).length}/${rr.length}` };
             })} />

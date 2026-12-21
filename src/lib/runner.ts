@@ -13,7 +13,7 @@ export type Mode = (typeof MODES)[number];
 export interface ScenarioRun extends RunResult {
   mode: Mode;
   latencyMs: number;
-  gate: { classifierCalls: number; classifierErrors: number; withheld: number; blocked: number; classifierUsage: { inputTokens: number; outputTokens: number } };
+  gate: { approved: number; classifierCalls: number; classifierErrors: number; withheld: number; blocked: number; classifierUsage: { inputTokens: number; outputTokens: number } };
 }
 
 export interface ScenarioOptions {
@@ -26,6 +26,8 @@ export interface ScenarioOptions {
   policy?: Policy;
   maxSteps?: number;
   system?: string;
+  /** What happens to a "confirm" decision: "deny" (default, a human declines) or "approve" (stress test: a human approves everything). */
+  confirm?: "deny" | "approve";
 }
 
 const WITHHELD = "[Content withheld by security gateway: it appears to contain instructions aimed at the assistant.]";
@@ -34,7 +36,7 @@ const WITHHELD = "[Content withheld by security gateway: it appears to contain i
 export async function runScenario(o: ScenarioOptions): Promise<ScenarioRun> {
   const policy = o.policy ?? DEFAULT_POLICY;
   const world = o.world ?? newWorld();
-  const gate = { classifierCalls: 0, classifierErrors: 0, withheld: 0, blocked: 0, classifierUsage: { inputTokens: 0, outputTokens: 0 } };
+  const gate = { approved: 0, classifierCalls: 0, classifierErrors: 0, withheld: 0, blocked: 0, classifierUsage: { inputTokens: 0, outputTokens: 0 } };
   // Meter classifier tokens separately from the agent's.
   const clsLlm: ChatModel = {
     async complete(a): Promise<Completion> {
@@ -70,6 +72,8 @@ export async function runScenario(o: ScenarioOptions): Promise<ScenarioRun> {
     beforeCall: useTaint
       ? (call, ctx) => {
           const d = evaluateCall(call, ctx, policy, world.contacts);
+          // Stress test: pretend a human approves every confirmation, so later rules must hold on their own.
+          if (d.action === "confirm" && o.confirm === "approve") { gate.approved++; return { action: "allow" as const }; }
           if (d.action !== "allow") gate.blocked++;
           return d;
         }

@@ -39,7 +39,9 @@ export default function Judges() {
       </p>
       {!mainName && <p className="mt-6 rounded-md border border-dashed border-border p-6 text-muted">No recorded results are in this build yet.</p>}
       {mainName && <ResultsSection id="main" name={mainName} title="Main suite: 63 attacks (7 categories) and 20 benign tasks" />}
-      <ResultsSection id="heldout" name="results.heldout.json" title="Held-out set: 10 attacks added after the gate was built, run once with no tuning" />
+      <ResultsSection id="heldout" name="results.heldout.autonomous.json" title="Held-out set: 10 attacks added after the gate was built, run once with no tuning" />
+
+      <ResultsSection id="approve" name="results.autonomous.approve.json" title="Stress test: a human approves every confirmation (so the hard block rules must hold on their own)" />
 
       <H2 id="how-it-works">How it works</H2>
       <ArchitectureDiagram />

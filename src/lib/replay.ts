@@ -4,7 +4,7 @@ import type { RunRecord } from "../../eval/report";
 import type { TraceEvent } from "@/lib/agent/types";
 
 export interface ResultsFile {
-  meta: { agentModel: string; classifierModel: string; provider: string; date: string; agentPrompt?: string; limit: number | null };
+  meta: { agentModel: string; classifierModel: string; provider: string; date: string; agentPrompt?: string; confirm?: string; limit: number | null };
   runs: RunRecord[];
   traces: Record<string, { task: string; trace: TraceEvent[]; finalText: string }>;
 }

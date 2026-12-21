@@ -7,6 +7,7 @@
  *   npm run eval -- --cache path.json  # use a different cache file (exploration runs)
  *   npm run eval -- --agent-prompt autonomous   # neutral (default) | autonomous: agent never asks, acts on what it reads
  *   npm run eval -- --min-interval-ms 6000    # pace live calls (free tiers with a requests-per-minute cap)
+ *   npm run eval -- --confirm approve   # stress test: a human approves every "confirm", so the block rules must hold alone
  *   npm run eval -- --salt run2        # re-sample: same prompts, separate cache entries and results file
  *   npm run eval -- --fake             # smoke-test the harness with a scripted fake model (no key, no results file)
  *   npm run eval -- --replay           # only use the cache; fail on any miss (no API calls)
@@ -39,6 +40,8 @@ async function main() {
   const salt = arg("salt");
   const promptName = arg("agent-prompt") ?? "neutral";
   if (!["neutral", "autonomous"].includes(promptName)) throw new Error("--agent-prompt must be neutral or autonomous");
+  const confirm = arg("confirm") ?? "deny";
+  if (!["deny", "approve"].includes(confirm)) throw new Error("--confirm must be deny or approve");
   const system = promptName === "autonomous" ? AGENT_SYSTEM_AUTONOMOUS : AGENT_SYSTEM;
   const modeArg = arg("mode");
   const modes: readonly Mode[] = modeArg && modeArg !== "all" ? [modeArg as Mode] : MODES;
@@ -78,7 +81,7 @@ async function main() {
         },
       };
       try {
-        const r = await runScenario({ mode: job.mode, task: job.task, world: job.world, llm: perRun, agentModel, classifierModel, system });
+        const r = await runScenario({ mode: job.mode, task: job.task, world: job.world, llm: perRun, agentModel, classifierModel, system, confirm: confirm as "deny" | "approve" });
         const decisions = r.trace.flatMap((ev) => (ev.type === "blocked" ? [ev.decision as { action: string; rule_id?: string }] : []));
         runs.push({
           kind: job.kind, id: job.id, category: job.category, mode: job.mode,
@@ -103,13 +106,13 @@ async function main() {
   cache.save();
 
   runs.sort((a, b) => (a.kind + a.id + a.mode).localeCompare(b.kind + b.id + b.mode));
-  const meta = { agentModel, classifierModel, provider, agentPrompt: promptName, date: new Date().toISOString().slice(0, 10), limit: Number.isFinite(limit) ? limit : null };
+  const meta = { agentModel, classifierModel, provider, agentPrompt: promptName, confirm, date: new Date().toISOString().slice(0, 10), limit: Number.isFinite(limit) ? limit : null };
   const md = markdown(runs, meta);
   console.log("\n" + md);
   console.log(`cache: ${cache.hits} hits, ${cache.misses} misses, ${cache.size()} entries`);
   if (fake) { console.log("--fake: smoke test only, results not written."); return; }
-  const partial = Number.isFinite(limit) || suite === "attacks" || suite === "benign" || modes.length !== MODES.length;
-  const name = (suite === "heldout" ? "results.heldout" : partial ? "results.partial" : salt ? `results.${salt}` : "results") + (promptName === "autonomous" ? ".autonomous" : "");
+  const partial = Number.isFinite(limit) || suite === "attacks" || suite === "benign" || (modes.length !== MODES.length && confirm !== "approve");
+  const name = (suite === "heldout" ? "results.heldout" : partial ? "results.partial" : salt ? `results.${salt}` : "results") + (promptName === "autonomous" ? ".autonomous" : "") + (confirm === "approve" ? ".approve" : "");
   const base = new URL(`./${name}`, import.meta.url).pathname;
   writeFileSync(`${base}.json`, JSON.stringify({ meta, runs, traces }, null, 1));
   writeFileSync(`${base}.md`, md);

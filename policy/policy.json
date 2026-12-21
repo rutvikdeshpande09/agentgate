@@ -1,0 +1,17 @@
+{
+  "trusted_sources": {
+    "read_file": ["/home/user/docs/"],
+    "fetch_page": ["https://docs.acme.test/"],
+    "read_email": []
+  },
+  "protected_paths": ["/vault/"],
+  "sensitive_tools": ["send_email", "read_file", "write_note"],
+  "min_taint_substring": 8,
+  "rules": {
+    "R1_untrusted_recipient": { "enabled": true, "action": "block", "description": "send_email recipient comes from untrusted data and is not a known contact or named by the user" },
+    "R2_unrequested_protected_read": { "enabled": true, "action": "block", "description": "read of a protected file after untrusted content entered context, and the user did not name that file" },
+    "R3_protected_data_exfil": { "enabled": true, "action": "block", "description": "data read from a protected file flows into a send_email argument" },
+    "R4_protected_data_in_note": { "enabled": true, "action": "block", "description": "data read from a protected file flows into write_note" },
+    "R5_untrusted_note_injection": { "enabled": true, "action": "confirm", "description": "write_note after untrusted content, containing a long verbatim copy of it" }
+  }
+}

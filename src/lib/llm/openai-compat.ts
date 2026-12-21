@@ -1,5 +1,9 @@
 import type { ChatModel, CompleteArgs, Completion } from "./types";
 
+export class RateLimitError extends Error {
+  constructor(public retryAfterMs: number) { super("LLM rate limited (429)"); }
+}
+
 /** OpenAI-compatible chat completions (used for Groq's free tier). Plain fetch, no SDK. */
 export function openAiCompatModel(apiKey: string, baseUrl = "https://api.groq.com/openai/v1"): ChatModel {
   return {
@@ -29,6 +33,7 @@ export function openAiCompatModel(apiKey: string, baseUrl = "https://api.groq.co
         }),
         signal: AbortSignal.timeout(60000),
       });
+      if (res.status === 429) throw new RateLimitError(Math.min(60000, Math.ceil(Number(res.headers.get("retry-after") ?? "5") * 1000)));
       if (!res.ok) throw new Error(`LLM request failed (${res.status})`);
       const data = await res.json();
       const msg = data.choices?.[0]?.message ?? {};

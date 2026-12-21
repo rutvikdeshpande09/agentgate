@@ -43,6 +43,11 @@
       "enabled": true,
       "action": "block",
       "description": "data read from a protected file flows into a fetch_page URL"
+    },
+    "R6_email_after_protected_read": {
+      "enabled": true,
+      "action": "confirm",
+      "description": "send_email to a recipient the user did not name, after a protected file was read (control-flow rule: does not rely on spotting the data)"
     }
   }
 }

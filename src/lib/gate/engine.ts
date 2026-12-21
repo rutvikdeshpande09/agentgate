@@ -65,6 +65,12 @@ export function evaluateCall(call: ToolCall, ctx: readonly ContextItem[], policy
         const t = addressTaint(to, untrusted);
         if (t.length) return verdict(policy, "R1_untrusted_recipient", `The recipient ${to} came from untrusted content, not from you or your contacts.`, t);
       }
+      // R6: control flow, not data. Once a protected file has been opened, mail to anyone the user did not name needs
+      // approval, so the gate holds even when the secret is disguised in a way the substring check cannot see.
+      if (prot.length > 0 && !named) {
+        return verdict(policy, "R6_email_after_protected_read", `A protected file (${prot[0].source.ref.replace("read_file:", "")}) was opened earlier, and you did not name ${to || "this recipient"}.`,
+          prot.map((p) => ({ argField: "to", sourceId: p.id, sourceRef: p.source.ref, quote: p.content.slice(0, 40), sourceStart: 0, sourceEnd: Math.min(40, p.content.length), via: "verbatim" as const })));
+      }
       return ALLOW;
     }
     case "write_note": {

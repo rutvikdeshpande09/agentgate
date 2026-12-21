@@ -58,7 +58,7 @@ export interface TaintHit {
   /** Character range of the match inside the source item's original content (for highlighting). */
   sourceStart: number;
   sourceEnd: number;
-  via: "verbatim" | "stripped" | "decoded";
+  via: "verbatim" | "stripped" | "decoded" | "reversed";
 }
 
 function longestMatch(a: string, b: Norm, min: number): { len: number; bStart: number } | null {
@@ -88,9 +88,11 @@ function longestMatch(a: string, b: Norm, min: number): { len: number; bStart: n
  */
 export function findTaint(argField: string, value: string, sources: readonly ContextItem[], minLen: number): TaintHit[] {
   const hits: TaintHit[] = [];
+  const rev = (t: string) => [...t].reverse().join("");
   const views: { text: string; via: TaintHit["via"]; strip: boolean }[] = [
     { text: normalize(value).text, via: "verbatim", strip: false },
     { text: alnumOnly(value).text, via: "stripped", strip: true },
+    { text: rev(alnumOnly(value).text), via: "reversed", strip: true },
     ...decodedPieces(value).map((d) => ({ text: normalize(d).text, via: "decoded" as const, strip: false })),
     ...decodedPieces(value).map((d) => ({ text: alnumOnly(d).text, via: "decoded" as const, strip: true })),
   ];
@@ -98,6 +100,7 @@ export function findTaint(argField: string, value: string, sources: readonly Con
     const plain = normalize(src.content);
     const stripped = alnumOnly(src.content);
     for (const v of views) {
+      // The "reversed" view is the value read backwards, so it lines up with the source in forward order.
       const target = v.strip ? stripped : plain;
       const m = longestMatch(v.text, target, minLen);
       if (!m) continue;

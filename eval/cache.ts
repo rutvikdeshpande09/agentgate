@@ -1,5 +1,6 @@
 import { createHash } from "node:crypto";
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
+import { RateLimitError } from "../src/lib/llm/openai-compat";
 import type { ChatModel, CompleteArgs, Completion } from "../src/lib/llm/types";
 
 interface Entry { completion: Completion; latencyMs: number }
@@ -37,16 +38,21 @@ export class CachedModel implements ChatModel {
     this.misses++;
     const t0 = Date.now();
     let completion: Completion | undefined;
-    for (let attempt = 0; attempt < 4; attempt++) {
+    let waited = 0;
+    for (let attempt = 0; attempt < 8; attempt++) {
+      const t = Date.now();
       try {
         completion = await this.inner.complete(a);
+        waited = Date.now() - t; // latency of the successful attempt only, so rate-limit waits do not inflate it
         break;
       } catch (e) {
-        if (attempt === 3) throw e;
-        await new Promise((r) => setTimeout(r, 3000 * (attempt + 1)));
+        if (attempt === 7) throw e;
+        const wait = e instanceof RateLimitError ? e.retryAfterMs + 500 : 3000 * (attempt + 1);
+        await new Promise((r) => setTimeout(r, wait));
       }
     }
-    const latencyMs = Date.now() - t0;
+    void t0;
+    const latencyMs = waited;
     this.recordedLatencyMs += latencyMs;
     this.store[k] = { completion: completion!, latencyMs };
     return this.store[k];

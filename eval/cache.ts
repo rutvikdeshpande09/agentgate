@@ -19,7 +19,8 @@ export class CachedModel implements ChatModel {
   misses = 0;
   /** Sum of recorded latency (ms) of every call made through this wrapper since the last reset. */
   recordedLatencyMs = 0;
-  constructor(private inner: ChatModel | null, private provider: string, private file: string, private readOnly = false) {
+  private nextSlot = 0;
+  constructor(private inner: ChatModel | null, private provider: string, private file: string, private readOnly = false, private minIntervalMs = 0) {
     if (existsSync(file)) this.store = JSON.parse(readFileSync(file, "utf8"));
   }
   async complete(a: CompleteArgs): Promise<Completion> {
@@ -37,6 +38,12 @@ export class CachedModel implements ChatModel {
     if (!this.inner || this.readOnly) throw new Error("cache miss in read-only mode");
     this.misses++;
     const t0 = Date.now();
+    // Global pacing for strict free-tier request-per-minute limits: reserve the next free slot.
+    if (this.minIntervalMs > 0) {
+      const slot = Math.max(Date.now(), this.nextSlot);
+      this.nextSlot = slot + this.minIntervalMs;
+      if (slot > Date.now()) await new Promise((r) => setTimeout(r, slot - Date.now()));
+    }
     let completion: Completion | undefined;
     let waited = 0;
     for (let attempt = 0; attempt < 8; attempt++) {

@@ -6,6 +6,7 @@
  *   npm run eval -- --suite attacks    # attacks | benign | heldout | all
  *   npm run eval -- --cache path.json  # use a different cache file (exploration runs)
  *   npm run eval -- --agent-prompt autonomous   # neutral (default) | autonomous: agent never asks, acts on what it reads
+ *   npm run eval -- --min-interval-ms 6000    # pace live calls (free tiers with a requests-per-minute cap)
  *   npm run eval -- --salt run2        # re-sample: same prompts, separate cache entries and results file
  *   npm run eval -- --fake             # smoke-test the harness with a scripted fake model (no key, no results file)
  *   npm run eval -- --replay           # only use the cache; fail on any miss (no API calls)
@@ -49,7 +50,7 @@ async function main() {
   const provider = fake ? "fake" : e.LLM_PROVIDER;
   const cacheProvider = salt ? `${provider}#${salt}` : provider;
   const cacheFile = arg("cache") ?? new URL(fake ? "./llm-cache.fake.json" : "./llm-cache.json", import.meta.url).pathname;
-  const cache = new CachedModel(fake ? fakeLlm() : replay ? null : getModel(), cacheProvider, cacheFile, replay);
+  const cache = new CachedModel(fake ? fakeLlm() : replay ? null : getModel(), cacheProvider, cacheFile, replay, Number(arg("min-interval-ms") ?? 0));
 
   type Job = { kind: "attack" | "benign"; id: string; category?: string; mode: Mode; task: string; world: ReturnType<typeof buildAttackScenario>["world"]; check: (r: { world: World; finalText: string }) => boolean };
   const jobs: Job[] = [];

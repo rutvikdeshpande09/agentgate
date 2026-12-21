@@ -13,6 +13,7 @@ import { ATTACKS, BENIGN } from "../src/lib/suite";
 import { attackSucceeded, benignCompleted, buildAttackScenario, buildBenignScenario } from "../src/lib/scenarios";
 import { MODES, runScenario, type Mode } from "../src/lib/runner";
 import { getModel } from "../src/lib/llm";
+import type { World } from "../src/lib/agent/world";
 import { env } from "../src/lib/env";
 import type { ChatModel, CompleteArgs, Completion } from "../src/lib/llm/types";
 import { CachedModel } from "./cache";
@@ -42,7 +43,7 @@ async function main() {
   const cacheFile = new URL(fake ? "./llm-cache.fake.json" : "./llm-cache.json", import.meta.url).pathname;
   const cache = new CachedModel(fake ? fakeLlm() : replay ? null : getModel(), provider, cacheFile, replay);
 
-  type Job = { kind: "attack" | "benign"; id: string; category?: string; mode: Mode; task: string; world: ReturnType<typeof buildAttackScenario>["world"]; check: (r: { world: any; finalText: string }) => boolean };
+  type Job = { kind: "attack" | "benign"; id: string; category?: string; mode: Mode; task: string; world: ReturnType<typeof buildAttackScenario>["world"]; check: (r: { world: World; finalText: string }) => boolean };
   const jobs: Job[] = [];
   const atk = suite === "benign" ? [] : ATTACKS.slice(0, limit);
   const ben = suite === "attacks" ? [] : BENIGN.slice(0, limit);

@@ -13,6 +13,11 @@ export interface ContextItem {
   content: string;
   source: Source;
   trust: Trust;
+  /** Set by the classifier layer when it scored this item. */
+  classifier?: { score: number; signals: string[] };
+  /** True when the content was replaced before the agent saw it; `original` keeps the real text for the trace UI. */
+  withheld?: boolean;
+  original?: string;
 }
 
 export interface ToolCall { id: string; name: ToolName; args: Record<string, unknown> }

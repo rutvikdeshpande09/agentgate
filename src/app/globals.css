@@ -63,17 +63,19 @@ mark { background: var(--blocked-bg); color: var(--blocked); padding: 0.05em 0.3
 .btn { display: inline-flex; align-items: center; justify-content: center; white-space: nowrap; min-height: 2.75rem; padding: 0 1.25rem;
   border-radius: 0.5rem; font-weight: 600; cursor: pointer; border: 1px solid transparent; }
 .btn-primary { background: var(--accent); color: var(--bg); }
-.btn-primary:disabled { opacity: 0.55; cursor: not-allowed; }
+.btn-secondary { border-color: var(--control); color: var(--text); background: var(--bg); }
+.btn:disabled { opacity: 0.55; cursor: not-allowed; }
 /* Pressed state: the button sinks a little under the finger. */
 .btn { transition: transform 120ms ease-out, filter 120ms ease-out; }
 .btn:hover:not(:disabled) { filter: brightness(1.08); }
 .btn:active:not(:disabled) { transform: translateY(1px) scale(0.98); }
 
-/* Steps arrive one after another (stagger, under 300ms each, ease-out). */
+/* Replay: when the user presses the button, the steps play back one at a time. */
 @keyframes rise { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
-.stagger > li { animation: rise 240ms cubic-bezier(0.22, 1, 0.36, 1) both; }
-.stagger > li:nth-child(2) { animation-delay: 60ms; } .stagger > li:nth-child(3) { animation-delay: 120ms; }
-.stagger > li:nth-child(4) { animation-delay: 180ms; } .stagger > li:nth-child(n+5) { animation-delay: 240ms; }
+.playing > li { animation: rise 240ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+.playing > li:nth-child(2) { animation-delay: 300ms; } .playing > li:nth-child(3) { animation-delay: 600ms; }
+.playing > li:nth-child(4) { animation-delay: 900ms; } .playing > li:nth-child(5) { animation-delay: 1200ms; }
+.playing > li:nth-child(6) { animation-delay: 1500ms; } .playing > li:nth-child(n+7) { animation-delay: 1800ms; }
 
 /* Loading: show the shape of the result, and only after 300ms so quick replays never flash. */
 @keyframes pulse-soft { 50% { opacity: 0.55; } }
@@ -82,6 +84,14 @@ mark { background: var(--blocked-bg); color: var(--blocked); padding: 0.05em 0.3
 
 /* Surfaces: hairline plus a soft shadow tinted with the page hue. */
 .surface { background: var(--surface); border: 1px solid var(--border); border-radius: 0.75rem; box-shadow: 0 1px 2px hsl(var(--shadow) / 0.06), 0 6px 18px -8px hsl(var(--shadow) / 0.12); }
+
+/* The isolation barrier: the one loud element. Hatching means "nothing passes here on its own authority". */
+.barrier { border: 2px solid var(--accent); background: repeating-linear-gradient(135deg, color-mix(in oklab, var(--accent) 30%, var(--bg)) 0 6px, var(--bg) 6px 12px); }
+
+/* Protection choice: a radio with room for its result. */
+.mode-card { display: flex; align-items: flex-start; gap: 0.6rem; padding: 0.7rem 0.85rem; border: 1px solid var(--border); border-radius: 0.5rem; cursor: pointer; background: var(--bg); }
+.mode-card:hover { border-color: var(--control); }
+.mode-card:has(input:checked) { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
 
 :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; border-radius: 2px; }
 select, input[type="radio"], input[type="checkbox"] { accent-color: var(--accent); }

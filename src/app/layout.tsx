@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import Link from "next/link";
 import { Geist, Geist_Mono, Instrument_Serif } from "next/font/google";
+import NavLinks from "@/components/NavLinks";
 import ThemeToggle from "@/components/ThemeToggle";
 import "./globals.css";
 
@@ -31,17 +32,15 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <body className="flex min-h-svh flex-col">
         <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:left-3 focus:top-3 focus:z-10 focus:rounded focus:bg-surface focus:px-3 focus:py-2">Skip to content</a>
         <header className="border-b border-border">
-          <nav aria-label="Main" className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-7 gap-y-2 px-5 py-3.5">
+          <nav aria-label="Main" className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-7 gap-y-2 px-5 py-2.5">
             <Link href="/" className="font-mono text-base font-bold tracking-tight">AgentGate</Link>
-            <Link href="/" className="text-[15px] hover:underline">Try it</Link>
-            <Link href="/help" className="text-[15px] hover:underline">Help</Link>
-            <Link href="/judges" className="text-[15px] hover:underline">For judges</Link>
+            <NavLinks />
             <div className="ml-auto"><ThemeToggle /></div>
           </nav>
         </header>
-        <main id="main" className="mx-auto w-full max-w-6xl flex-1 px-5 py-10">{children}</main>
-        <footer className="border-t border-border">
-          <p className="mx-auto max-w-6xl px-5 py-5 text-[15px] text-muted">Defensive research. All data is fake and in memory; tools are mocks. The attack suite is ours.</p>
+        <main id="main" className="mx-auto w-full max-w-6xl flex-1 px-5 py-8">{children}</main>
+        <footer className="mt-10 border-t border-border">
+          <p className="mx-auto max-w-6xl px-5 py-5 text-sm text-muted">Defensive research. All data is fake and in memory; tools are mocks. We wrote the attack suite. <a href="https://github.com/rutvikdeshpande09/agentgate" className="underline underline-offset-2">Source on GitHub</a></p>
         </footer>
       </body>
     </html>

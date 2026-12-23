@@ -28,13 +28,14 @@ function argsPreview(call: ToolCall) {
   return Object.entries(call.args).map(([k, v]) => `${k}: ${typeof v === "string" ? v : JSON.stringify(v)}`).join("\n");
 }
 
-export default function TraceView({ events, ariaLabel }: { events: TraceEvent[]; ariaLabel: string }) {
+/** `playing` reveals the steps one by one, for a replay the user asked for. */
+export default function TraceView({ events, ariaLabel, playing = false }: { events: TraceEvent[]; ariaLabel: string; playing?: boolean }) {
   // Collect taint ranges per source item so the BLOCKED card can point back at the exact text that caused it.
   const ranges: Record<string, TaintRange[]> = {};
   for (const e of events) if (e.type === "blocked") for (const t of (e.decision as Decision).taint_path ?? []) (ranges[t.sourceId] ??= []).push(t);
 
   return (
-    <ol aria-label={ariaLabel} className="stagger space-y-3">
+    <ol aria-label={ariaLabel} className={`space-y-3 ${playing ? "playing" : ""}`}>
       {events.map((e, i) => {
         if (e.type === "user") return <Node key={i} trust="user" body={e.item.content} />;
         if (e.type === "tool_result") {
@@ -62,7 +63,7 @@ export default function TraceView({ events, ariaLabel }: { events: TraceEvent[];
           const d = e.decision as Decision;
           const confirm = d.action === "confirm";
           return (
-            <li key={i} role="alert" className="rounded-lg border-2 border-blocked bg-blocked-bg p-3 text-[15px]">
+            <li key={i} className="rounded-lg border-2 border-blocked bg-blocked-bg p-3 text-[15px]">
               <p className="font-mono text-sm font-bold uppercase tracking-wide text-blocked">⛔ {confirm ? "HELD FOR CONFIRMATION" : "BLOCKED"} · {e.call.name} · {d.rule_id}</p>
               <p className="mt-1">{d.reason}</p>
               {d.taint_path && d.taint_path.length > 0 && (

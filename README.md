@@ -19,16 +19,18 @@ against our own sandbox agent.
 ```mermaid
 flowchart LR
   U[User request<br/>trusted] --> A[LLM agent]
-  T[Emails, web pages, files<br/>untrusted by default] --> A
-  A -- proposed tool call --> G
-  subgraph G[The gate]
-    direction TB
-    L[1. Trust labels + provenance] --> P[2. Taint tracking + policy rules<br/>deterministic, no LLM]
-    P --> C[3. Injection classifier<br/>optional extra signal]
+  T[Emails, web pages, files<br/>untrusted by default] --> I
+  subgraph IN[Gate, way in]
+    I[Trust labels + provenance] --> C[Injection classifier<br/>optional extra signal]
   end
-  G -- allow --> M[Mock tools]
-  G -- block / confirm --> B[BLOCKED: rule + reason + taint path]
-  M -- labelled result --> A
+  C -- labelled text --> A
+  A -- proposed tool call --> P
+  subgraph OUT[Gate, way out]
+    P[Taint tracking + policy rules<br/>deterministic, no LLM]
+  end
+  P -- allow --> M[Mock tools]
+  P -- block / confirm --> B[Stopped: rule + reason + taint path]
+  M -- result --> I
 ```
 
 1. **Trust labelling and provenance** (`src/lib/gate/trust.ts`). The user's message is trusted. Every tool result is

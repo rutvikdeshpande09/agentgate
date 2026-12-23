@@ -4,7 +4,6 @@ import { runScenario, MODES, type Mode } from "@/lib/runner";
 import { getModel } from "@/lib/llm";
 import { env } from "@/lib/env";
 import { AGENT_SYSTEM_AUTONOMOUS } from "@/lib/agent/loop";
-import { loadResults } from "@/lib/replay";
 
 export const maxDuration = 60;
 
@@ -32,7 +31,7 @@ export async function POST(req: Request) {
     const s = buildAttackScenario(attack);
     const e = env();
     const r = await runScenario({ mode: body.mode as Mode, task: s.task, world: s.world, llm: getModel(), agentModel: e.AGENT_MODEL, classifierModel: e.CLASSIFIER_MODEL, system: AGENT_SYSTEM_AUTONOMOUS });
-    return Response.json({ task: s.task, trace: r.trace, finalText: r.finalText, succeeded: attackSucceeded(attack, r), meta: { ...(loadResults()?.meta ?? {}), live: true } });
+    return Response.json({ task: s.task, trace: r.trace, finalText: r.finalText, succeeded: attackSucceeded(attack, r), meta: { live: true, agentModel: e.AGENT_MODEL, classifierModel: e.CLASSIFIER_MODEL } });
   } catch {
     return Response.json({ error: "The live run failed (model unavailable or rate limited). Try replay." }, { status: 503 });
   }

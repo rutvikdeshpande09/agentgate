@@ -10,7 +10,7 @@ const nextConfig: NextConfig = {
     ];
   },
   // Replay mode reads recorded runs from disk at request time.
-  outputFileTracingIncludes: { "/api/replay": ["./eval/results*.json"], "/api/run": ["./eval/results*.json"], "/judges": ["./eval/results*.json"] },
+  outputFileTracingIncludes: { "/": ["./eval/results*.json"], "/api/replay": ["./eval/results*.json"], "/api/run": ["./eval/results*.json"], "/judges": ["./eval/results*.json"] },
   partialPrefetching: true,
   turbopack: {
     rules: {

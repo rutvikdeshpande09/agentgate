@@ -60,8 +60,9 @@ export default function ResultsSection({ name, title, id }: { name: string; titl
       <h4 className="mt-8 font-bold">Attack success rate by mode (lower is better)</h4>
       <div className="mt-2"><Bars label="Attack success rate by mode" rows={sum.map((s) => ({ name: s.mode, value: s.asr, detail: `${s.attacksSucceeded}/${s.attacks}` }))} /></div>
 
-      <h4 className="mt-8 font-bold">Attack success rate by category</h4>
-      <div className="mt-2 grid gap-6 md:grid-cols-2">
+      <details className="mt-6">
+      <summary className="cursor-pointer font-bold">Attack success rate by category</summary>
+      <div className="mt-3 grid gap-6 md:grid-cols-2">
         {CATEGORIES.filter((c) => r.runs.some((x) => x.category === c)).map((c) => (
           <div key={c}>
             <p className="mb-1.5 font-mono font-bold">{c}</p>
@@ -72,6 +73,7 @@ export default function ResultsSection({ name, title, id }: { name: string; titl
           </div>
         ))}
       </div>
+      </details>
     </section>
   );
 }
